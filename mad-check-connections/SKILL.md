@@ -146,8 +146,9 @@ exist or you do not have permission to see it, read the running server process
 environment. Record only whether `JIRA_API_TOKEN` or the Confluence API token
 is the literal `${env:…}` text. Do not print the secret. If either value is
 still that placeholder, the status is `❌ fail`: a stale process with an
-unexpanded placeholder. That is not `🔐 needsAuth`, and it is not a reason to
-treat the token in the shell as empty or expired. One `mcp_auth` does not
+unexpanded placeholder. In the report, set Detail to `unexpanded ${env:…}
+placeholder in the running server`. That is not `🔐 needsAuth`, and it is not
+a reason to treat the token in the shell as empty or expired. One `mcp_auth` does not
 replace the token inside the process that already started. Installing the
 variables stays in `mad-install-mcp-servers`.
 

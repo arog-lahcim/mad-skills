@@ -47,7 +47,7 @@ PUT /rest/api/3/issue/{issueKey}
 {"fields": {"description": <adf doc>}}
 ```
 
-Auth: Basic auth with `JIRA_USERNAME` + `JIRA_API_TOKEN` from the `mcp-atlassian` MCP config (`JIRA_URL` is the site base from that config — do not hardcode a host).
+Auth: Basic auth with `JIRA_USERNAME` + `JIRA_API_TOKEN` from the `mcp-atlassian` process (`JIRA_URL` is the site base from that config — do not hardcode a host). When that process still has `JIRA_API_TOKEN` set to the literal `${env:…}` placeholder, use the host shell variables instead and do not print them. On Cursor those are `CURSOR_JIRA_URL`, `CURSOR_JIRA_USERNAME` and `CURSOR_JIRA_API_TOKEN`. An empty `JIRA_API_TOKEN` in another config file is not this server's token. `mad-check-connections` owns detecting the placeholder; this paragraph only chooses the values to send.
 
 **ADF mapping** from the schema below:
 

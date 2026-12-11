@@ -139,6 +139,18 @@ One-line Detail examples for CLI:
    stdout.
 6. Rename the chat (see **Chat title** — Cursor only).
 
+### Atlassian 401 on a ready server
+
+When a ready Atlassian probe returns 401, or the tool says the issue does not
+exist or you do not have permission to see it, read the running server process
+environment. Record only whether `JIRA_API_TOKEN` or the Confluence API token
+is the literal `${env:…}` text. Do not print the secret. If either value is
+still that placeholder, the status is `❌ fail`: a stale process with an
+unexpanded placeholder. That is not `🔐 needsAuth`, and it is not a reason to
+treat the token in the shell as empty or expired. One `mcp_auth` does not
+replace the token inside the process that already started. Installing the
+variables stays in `mad-install-mcp-servers`.
+
 ### Claude Desktop / Hermes Agent / Warp
 
 1. Follow the host-specific probe section above (config / `oz` / observed evidence).
@@ -233,6 +245,8 @@ If any service is `⚪ missing`, or `❌ fail` / `💥 error` looks like absent 
 - For token/URL env issues after the server is present, name the host-specific
   vars (`CURSOR_*`, `CLAUDE_*`, `HERMES_*`, or `WARP_*`) rather than inventing
   new ones or crossing hosts.
+- A ready Atlassian process that still holds the literal `${env:…}` placeholder
+  is the stale-process case above, not a missing install and not expired auth.
 
 When a CLI is `⚪ missing` or `❌ fail` due to auth:
 

@@ -16,6 +16,7 @@ Workflows stay generic; install paths and MCP config differ by host.
 - [`mad-install-mcp-servers`](mad-install-mcp-servers/SKILL.md) - install supported MCP connections
 - [`mad-jira-tickets`](mad-jira-tickets/SKILL.md) - create and update Jira work items
 - [`mad-plan-and-ship-ticket`](mad-plan-and-ship-ticket/SKILL.md) - orchestrate ticket delivery through draft review
+- [`mad-postman-testing`](mad-postman-testing/SKILL.md) - test an API with the Postman CLI, including GraphQL requests
 - [`mad-process-code-review-inbox`](mad-process-code-review-inbox/SKILL.md) - process pending review requests
 - [`mad-repo-readme`](mad-repo-readme/SKILL.md) - write repository README files
 - [`mad-ticket-progress`](mad-ticket-progress/SKILL.md) - record on-request progress comments and check confirmed acceptance criteria

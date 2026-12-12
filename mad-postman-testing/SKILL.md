@@ -19,7 +19,8 @@ whose JSON body is `{ "query", "variables" }` is not that type.
 one into the other.
 
 Official Postman skills own the v3 schema and CI. This skill owns the CLI
-path that stores and runs a GraphQL request.
+path that stores and runs a GraphQL request. The picture of that path is in
+[README](README.md).
 
 ## CLI
 

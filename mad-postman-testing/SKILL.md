@@ -2,7 +2,9 @@
 name: mad-postman-testing
 description: >-
   Use when testing an API with the Postman CLI or a saved Postman collection,
-  when a GraphQL call is stored as HTTP POST, or when the CLI reports
+  when a GraphQL call is stored as HTTP POST, when the request, its tests, or
+  a saved response should be waiting in Postman for a later look in the GUI,
+  or when the CLI reports
   "Item type 'graphql-request' is not supported",
   "Sync-proxy PATCH for graphql-request is not yet supported",
   "This collection only supports HTTP requests in the cloud",
@@ -62,9 +64,7 @@ scripts:
 
 `variables` is a YAML string of JSON. `credentials` is a map, the shape
 `workspace pull` writes. An HTTP script `beforeRequest` becomes `beforeQuery`.
-
-A saved example is `$kind: graphql-example`. Each `response.events[]` entry
-needs `id` or lint reports FMT016. `postman workspace lint` takes no `--json`.
+`postman workspace lint` takes no `--json`.
 
 `--body "graphql:@file"` stores that string as a text body. It does not
 change the request type.
@@ -85,8 +85,9 @@ or gRPC) can't be pushed to it.`
 
 Move the request into a new collection folder whose definition is
 `$kind: collection`. In `.postman/resources.yaml` leave that folder's cloud id
-empty. Push creates a v3 collection. Confirm with `postman collection get`
-that the item `$kind` is `graphql-request`.
+empty. Push creates a v3 collection. `$kind: graphql-request` on
+`postman collection get` is only the type check. Finish under
+[What the GUI shows later](#what-the-gui-shows-later).
 
 Pushing a mapped collection after its request files were removed removes
 those cloud requests. Create and confirm the GraphQL collection first. Then
@@ -94,10 +95,26 @@ delete the old HTTP requests with `postman collection request rm`.
 
 Do not put a live access token in an environment that gets pushed.
 
-## Run
+## What the GUI shows later
 
-`postman collection run <collection> -e <environment>`. Pass a short-lived
-token only for that run. Do not print it.
+The GUI reads the cloud workspace. Do not open the app. A local YAML file and
+the stdout of `postman collection run` are not the saved copy.
+
+Push the `graphql-request` with each test in `scripts` as `afterResponse`.
+When a response body exists, also push a `graphql-example` linked by
+`examples: ./.resources/<request>.resources/examples`. The example repeats the
+query and variables, sets `operationType`, and has one `response.events[]`
+entry: `id`, `type: received-response`, and `content` set to the response
+body. A missing `id` is lint FMT016.
+
+`postman collection get` must show `$kind: graphql-request`, an
+`afterResponse` script, and `$kind: graphql-example` on that request. Stop
+when any of those is missing.
+
+`postman collection run` only prints to the terminal. Pass a short-lived
+token only for that run and do not print it. When the run produced a body
+that should be visible later, write that body into the example and push
+again.
 
 ## Traps
 

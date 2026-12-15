@@ -4,6 +4,7 @@ description: >-
   Use when testing an API with the Postman CLI or a saved Postman collection,
   when a GraphQL call is stored as HTTP POST, when the request, its tests, or
   a saved response should be waiting in Postman for a later look in the GUI,
+  when a saved call is unauthorized because nothing logs in before the query,
   or when the CLI reports
   "Item type 'graphql-request' is not supported",
   "Sync-proxy PATCH for graphql-request is not yet supported",
@@ -55,6 +56,10 @@ auth:
   credentials:
     token: "{{accessToken}}"
 scripts:
+  - type: beforeQuery
+    language: text/javascript
+    code: |
+      <the beforeQuery a sibling request in this workspace already runs>
   - type: afterResponse
     language: text/javascript
     code: |
@@ -66,6 +71,18 @@ scripts:
 `variables` is a YAML string of JSON. `credentials` is a map, the shape
 `workspace pull` writes. An HTTP script `beforeRequest` becomes `beforeQuery`.
 `postman workspace lint` takes no `--json`.
+
+When the call needs a credential, session, or header that the pushed
+environment does not already contain, `beforeQuery` is required. Replace the
+placeholder with the login script a sibling request in the pulled workspace
+already runs. That script must set the bearer variable or the
+`Authorization` header. A bearer variable that is empty, and an `auth` block
+with no `beforeQuery`, both send the call with no credential. The GUI then
+answers 401. Do not push a live token to fill the gap. One selected
+environment has to hold every value that script reads. A host in one
+environment and the login in another leaves the selected environment short.
+If the workspace has no login script and the environment has no login
+material, stop and say what is missing. Do not ship the request.
 
 `--body "graphql:@file"` stores that string as a text body. It does not
 change the request type.
@@ -109,8 +126,9 @@ entry: `id`, `type: received-response`, and `content` set to the response
 body. A missing `id` is lint FMT016.
 
 `postman collection get` must show `$kind: graphql-request`, an
-`afterResponse` script, and `$kind: graphql-example` on that request. Stop
-when any of those is missing.
+`afterResponse` script, and `$kind: graphql-example` on that request. When
+the call needs a login, it must also show `beforeQuery`, and that script
+must be the one that sets the credential. Stop when any of those is missing.
 
 `postman collection run` only prints to the terminal. Pass a short-lived
 token only for that run and do not print it. When the run produced a body
@@ -121,6 +139,7 @@ again.
 
 | Move | What happens |
 | --- | --- |
+| Bearer variable, no `beforeQuery` | The GUI sends the call with an empty credential and gets 401. Copy the workspace's existing `beforeQuery`. |
 | `--type graphql` on an HTTP request | Create: `Item type 'graphql-request' is not supported`. Update: `Sync-proxy PATCH for graphql-request is not yet supported`. |
 | `--variables` on an HTTP request | `--variables is only valid for a graphql request.` |
 | Public API with the CLI token | 401 or 403. Stop. |

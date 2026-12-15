@@ -9,9 +9,9 @@ bound to a specific project or company.
 - Examples, paths, ticket IDs, and URLs in skills must stay illustrative and reusable across contexts — or use placeholders.
 - If guidance only applies to one org or repo, keep it out of Mad Skills (put it in that project’s `AGENTS.md` / rules instead).
 
-## Hosts (Cursor + Claude Desktop / cloud + Hermes Agent + Warp + VS Code)
+## Hosts (Cursor + Claude Code + Claude Desktop / cloud + Hermes Agent + Warp + VS Code)
 
-Mad Skills target **Cursor**, **Claude Desktop** (including Claude cloud Skills
+Mad Skills target **Cursor**, **Claude Code**, **Claude Desktop** (including Claude cloud Skills
 uploads), **Hermes Agent**, **Warp**, and **VS Code** (Copilot Agent mode;
 user-profile `mcp.json` opened via **MCP: Open User Configuration**).
 
@@ -27,7 +27,10 @@ user-profile `mcp.json` opened via **MCP: Open User Configuration**).
   paths (`~/.agents/skills/`, per-skill `~/.cursor/skills/<name>/`); linking the
   same `mad-*` skills into those while the `Mad-Skills` symlink exists
   duplicates skills in Cursor.
-- Claude / cloud skills: per-skill zip artifacts from GitHub Releases (see `scripts/package-skill-zips.sh`); upload via Customize → Skills.
+- Claude Code skills (CLI and the desktop app's Code tab): catalog install via
+  `scripts/link-skills.sh` into `~/.claude/skills/`. Cursor reads that catalog too
+  but skips skills that resolve to a file it already loaded.
+- Claude Desktop / cloud skills: per-skill zip artifacts from GitHub Releases (see `scripts/package-skill-zips.sh`); upload via Customize → Skills.
 - Hermes skills: Mad-Skills clone path listed under `skills.external_dirs` in `~/.hermes/config.yaml` (see [INSTALL.md](INSTALL.md)).
 - Warp skills: catalog install via `scripts/link-skills.sh` into
   `~/.warp/skills/` (Warp-only / Warp+Cursor) or `~/.agents/skills/` (shared

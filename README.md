@@ -1,7 +1,7 @@
 # Mad Skills
 
-Personal [Agent Skills](https://agentskills.io) for **Cursor**, **Claude Desktop**
-(also uploadable to Claude cloud Skills), **Hermes Agent**, **Warp**, and **VS Code**.
+Personal [Agent Skills](https://agentskills.io) for **Cursor**, **Claude Code**,
+**Claude Desktop** (also uploadable to Claude cloud Skills), **Hermes Agent**, **Warp**, and **VS Code**.
 Workflows stay generic; install paths and MCP config differ by host.
 
 ## Skills
@@ -146,6 +146,23 @@ per-skill `~/.cursor/skills/mad-*` while this symlink exists (see **Overlap /
 duplicates**). Do not replace the `Mad-Skills` folder symlink with per-skill links
 under `~/.cursor/skills/` unless you intentionally want the catalog layout instead.
 
+## Claude Code (manual)
+
+Claude Code (the CLI and the Code tab of the Claude desktop app) reads the
+`~/.claude/skills/` catalog. Link each skill from the clone:
+
+```bash
+cd /path/to/Mad-Skills
+./scripts/link-skills.sh --target ~/.claude/skills
+```
+
+Start a new session if the skills do not appear in the `/` menu. These links do not
+reach Claude chat or cloud sessions; for those, upload the zips as described below.
+
+Cursor reads `~/.claude/skills/` too, but skips a skill it already loaded from the
+same real file, so these links can sit next to Cursor's `Mad-Skills` symlink as long
+as both point at the same clone.
+
 ## Claude Desktop / cloud (manual)
 
 1. Open the latest [GitHub Release](https://github.com/arog-lahcim/mad-skills/releases).
@@ -193,7 +210,13 @@ keys that exist only in `~/.warp/.mcp.json`.
 cd ~/.cursor/skills/Mad-Skills && git pull
 ```
 
-Or ask the agent to run **mad-update-skills**.
+Or ask the agent to run **mad-update-skills**. It also re-links Claude Code and Warp
+when they already use the same clone, so one update covers all of them.
+
+**Claude Code** (catalog symlinks): `git pull` in the Mad-Skills clone; existing
+symlinks pick up content updates. Re-run
+`./scripts/link-skills.sh --target ~/.claude/skills` when the pull adds new `mad-*`
+skill folders. Or ask **mad-update-skills**.
 
 **Warp** (catalog symlinks): `git pull` in the Mad-Skills clone; existing
 symlinks pick up content updates. Re-run `./scripts/link-skills.sh --target <dir>`

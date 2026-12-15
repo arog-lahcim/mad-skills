@@ -22,6 +22,7 @@ only when the user asks for it, or when SSH to GitHub is unavailable.
 Stop and ask the user to choose **one or more**:
 
 - **Cursor**
+- **Claude Code** (CLI and the Code tab of the Claude desktop app; skills only)
 - **Claude Desktop** (includes Claude cloud Skills upload)
 - **Hermes Agent**
 - **Warp**
@@ -42,7 +43,7 @@ Wait for their answer before mutating anything.
 
 ### 3. Skills path (Skills only or Skills + MCP)
 
-#### Shared clone (Cursor, Hermes, and/or Warp)
+#### Shared clone (Cursor, Claude Code, Hermes, and/or Warp)
 
 **Clone directory**
 
@@ -198,6 +199,25 @@ Preserve any existing `external_dirs` entries. Expand `~` if writing a home-rela
 Optional alternative (only if the user asks): copy or symlink individual skill
 folders into `~/.hermes/skills/` instead of `external_dirs`.
 
+#### Claude Code
+
+Claude Code reads the `~/.claude/skills/` catalog (see **Agent Skills catalogs**).
+From the clone root:
+
+```bash
+./scripts/link-skills.sh --target ~/.claude/skills
+```
+
+Conflict rules are under **Agent Skills catalogs**. Confirm with
+`ls -la ~/.claude/skills`; a new session lists the skills in the `/` menu.
+
+This can sit next to Cursor's `Mad-Skills` symlink when both point at the same
+clone: Cursor also reads `~/.claude/skills/`, but skips a skill it already loaded
+from the same real file.
+
+If a skill was also uploaded through **Customize → Skills**, the Code tab can list
+it twice. Suggest removing the upload unless the user needs it in Claude chat.
+
 #### Claude Desktop / cloud
 
 Do **not** create a Cursor skills symlink for Claude-only installs.
@@ -244,13 +264,14 @@ that path was skipped):
 
 | Item | Value |
 |------|--------|
-| Host | Cursor / Claude Desktop / Hermes Agent / Warp / VS Code / Multiple |
+| Host | Cursor / Claude Code / Claude Desktop / Hermes Agent / Warp / VS Code / Multiple |
 | Scope | Skills only / Skills + MCP / MCP only |
 | Remote | git@github.com:arog-lahcim/mad-skills.git (or HTTPS if the user chose that) |
 | Clone | <path or n/a> |
 | Warp symlinks | <target>/{mad-*} → <clone path or n/a / unchanged> |
 | Cursor symlink | ~/.cursor/skills/Mad-Skills → <target or n/a / unchanged> |
 | Hermes external_dirs | <path listed or n/a / unchanged> |
+| Claude Code symlinks | ~/.claude/skills/{mad-*} → <clone path or n/a / unchanged> |
 | Claude skills | uploaded from release zips / local zips / n/a |
 | VS Code MCP | merged → user-profile mcp.json (or .vscode/mcp.json) ⟪n/a if skipped⟫ |
 | Skills | <comma-separated skill folder names, or n/a> |

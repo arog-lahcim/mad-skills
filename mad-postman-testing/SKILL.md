@@ -5,6 +5,7 @@ description: >-
   when a GraphQL call is stored as HTTP POST, when the request, its tests, or
   a saved response should be waiting in Postman for a later look in the GUI,
   when a saved call is unauthorized because nothing logs in before the query,
+  when the GUI says "Couldn't evaluate the Before query script",
   or when the CLI reports
   "Item type 'graphql-request' is not supported",
   "Sync-proxy PATCH for graphql-request is not yet supported",
@@ -84,6 +85,23 @@ environment and the login in another leaves the selected environment short.
 If the workspace has no login script and the environment has no login
 material, stop and say what is missing. Do not ship the request.
 
+The script reads the current value of the environment selected in the GUI.
+An initial value is invisible to `pm.environment.get` and `pm.variables.get`.
+Do not name some other environment in the script. Copy the sibling's login
+call, and read its variables from the environment the user has selected.
+
+`pm.collectionVariables` throws when that collection does not define the
+variable. Any throw in `beforeQuery`, including a Keycloak error, is shown as
+`Couldn't evaluate the Before query script`. The real message is in the
+Postman console. When the selected environment has no login, call
+`pm.execution.skipRequest()` instead of throwing.
+
+When those current values are empty, put the keys on that environment. Do not
+send the user to a different environment that happens to hold a login. Mark
+the password `secret: true`. Do not print the value. A workspace rule may name
+the local file that holds the username and password; copy from there. Do not
+put a live access token in the environment.
+
 `--body "graphql:@file"` stores that string as a text body. It does not
 change the request type.
 
@@ -140,6 +158,10 @@ again.
 | Move | What happens |
 | --- | --- |
 | Bearer variable, no `beforeQuery` | The GUI sends the call with an empty credential and gets 401. Copy the workspace's existing `beforeQuery`. |
+| `beforeQuery` throws | The GUI says `Couldn't evaluate the Before query script`. The real message is in the Postman console. |
+| Login only in the initial value | The script sees an empty current value. |
+| `pm.collectionVariables` with no such variable | The script throws before login. |
+| Script names a different environment | The user has another environment selected. Fill that one. |
 | `--type graphql` on an HTTP request | Create: `Item type 'graphql-request' is not supported`. Update: `Sync-proxy PATCH for graphql-request is not yet supported`. |
 | `--variables` on an HTTP request | `--variables is only valid for a graphql request.` |
 | Public API with the CLI token | 401 or 403. Stop. |

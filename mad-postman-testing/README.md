@@ -12,7 +12,7 @@ Agent instructions live in [`SKILL.md`](SKILL.md).
 
 1. Use Postman CLI 1.98 or newer and a logged-in `postman whoami`.
 2. `workspace pull` into a directory that is not a git checkout.
-3. Write the call as `graphql-request`. When it needs a credential the pushed environment does not hold, include the workspace's existing `beforeQuery`. Put each test in `afterResponse`.
+3. Write the call as `graphql-request`. When it needs a credential the selected environment does not hold as a current value, include the workspace's existing `beforeQuery` and put those keys on that environment. Put each test in `afterResponse`.
 4. When the cloud collection is HTTP only, move the request to a new folder and leave its cloud id empty.
 5. `workspace lint`, then `workspace push --yes`.
 6. When a response body exists, write a `graphql-example` (`response.events[]` needs `id`).

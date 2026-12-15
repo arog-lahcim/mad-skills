@@ -97,10 +97,13 @@ Postman console. When the selected environment has no login, call
 `pm.execution.skipRequest()` instead of throwing.
 
 When those current values are empty, put the keys on that environment. Do not
-send the user to a different environment that happens to hold a login. Mark
-the password `secret: true`. Do not print the value. A workspace rule may name
-the local file that holds the username and password; copy from there. Do not
-put a live access token in the environment.
+send the user to a different environment that happens to hold a login. A
+password the script must read is `type: default`, not `type: secret`. A secret
+variable is masked in the editor, and All variables shows `Enter value`, which
+is the empty value `pm.variables.get` reads. Omitting `secret: true` does not
+clear `type: secret`; set `type: default`. Do not print the value. A workspace
+rule may name the local file that holds the username and password; copy from
+there. Do not put a live access token in the environment.
 
 `--body "graphql:@file"` stores that string as a text body. It does not
 change the request type.
@@ -162,6 +165,7 @@ again.
 | Login only in the initial value | The script sees an empty current value. |
 | `pm.collectionVariables` with no such variable | The script throws before login. |
 | Script names a different environment | The user has another environment selected. Fill that one. |
+| Password stored as `type: secret` | The editor shows a mask. All variables shows `Enter value`. The script reads that empty value. Use `type: default`. |
 | `--type graphql` on an HTTP request | Create: `Item type 'graphql-request' is not supported`. Update: `Sync-proxy PATCH for graphql-request is not yet supported`. |
 | `--variables` on an HTTP request | `--variables is only valid for a graphql request.` |
 | Public API with the CLI token | 401 or 403. Stop. |

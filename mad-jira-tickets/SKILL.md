@@ -95,6 +95,65 @@ target contract out of it. A comment is for later progress only. Target JSON,
 SQL DDL, file layout, and the explanation of a non-obvious header or footer
 belong in the description, not in a follow-up comment.
 
+### Inline images
+
+A diagram, screenshot, or other picture that explains the ticket belongs in
+the description, at the sentence it explains. The same rule applies to a Bug:
+a screenshot of the defect, a diagram of the failure, and a picture cited from
+Evidence sit in the description text. The Attachments panel is not a
+substitute. A reader who stays in the description must see the picture.
+
+A comment uses the same placement when the picture belongs in that comment,
+including a progress comment that carries a plan diagram. Upload mechanics
+live here. [mad-ticket-progress](../mad-ticket-progress/SKILL.md) decides when
+the comment includes the plan and its diagrams.
+
+Jira does not draw a Mermaid `codeBlock`. Keep that block so the structure can
+be copied. Also render the diagram to PNG and place the PNG in the same
+description or comment, next to the block.
+
+Place the PNG like this:
+
+1. `POST /rest/api/3/issue/{key}/attachments` with header
+   `X-Atlassian-Token: no-check`. That stores the file. The numeric `id` in
+   the response is an attachment id. It is not a media id.
+2. A `media` node whose `attrs.id` is that attachment id is rejected with
+   `ATTACHMENT_VALIDATION_ERROR`. Do not retry the same id.
+3. Post a one-line comment through REST API v2. The body is the wiki image
+   `!{filename}|width={width}!`. Read that comment back through REST API v3.
+   Jira converts the wiki image into a `mediaSingle` node. Copy `id`,
+   `collection`, `width`, and `height` from the inner `media` attrs. Delete
+   the conversion comment. Do not leave it on the issue.
+4. Put the copied node in the description or the real comment:
+
+```json
+{
+  "type": "mediaSingle",
+  "attrs": { "layout": "center" },
+  "content": [
+    {
+      "type": "media",
+      "attrs": {
+        "type": "file",
+        "id": "<media id from the converted comment>",
+        "collection": "",
+        "width": 960,
+        "height": 480
+      }
+    }
+  ]
+}
+```
+
+5. Read the issue or comment with `expand=renderedFields` and confirm an
+   `img` is present for that picture.
+
+If the conversion comment has no `mediaSingle`, or the write that places it
+is rejected, the picture is not in the text. Put a visible link to
+`attachment/content/{attachmentId}` in that same place in the description or
+comment. When the comment has a Known gaps section, name the missing image
+there. The Attachments panel still does not count as delivery.
+
 Progress / status / handoff comment **content** (when to post, slice bars,
 sections) and **when** to flip acceptance-criteria checkboxes are owned by
 [mad-ticket-progress](../mad-ticket-progress/SKILL.md). This section is
@@ -266,6 +325,7 @@ Bugs describe a defect, not planned feature work. **Do not require** the Story/T
 - Include failing job/pipeline logs, stack traces, assertions, or repro output under `# Evidence` as an ADF `codeBlock`.
 - Prefer full user-provided or investigation-captured output over paraphrase.
 - Add brief root-cause bullets after the code block when known (runner change, missing var, bad pin) — keep them factual.
+- A screenshot or diagram that shows the defect goes in the description at that point, using [Inline images](#inline-images). Do not leave it only on the Attachments panel.
 
 **References:** same rules as other tickets — URL-reachable sources only (failing pipeline, job log, commit that changed behavior, related MR).
 
@@ -359,7 +419,7 @@ Add one diagram when the ticket has more than one system or a before/after flow.
 
 The user may name the drawing tool for that ticket. Use that tool when they do. Do not pick a different tool on your own.
 
-Default: Jira issue descriptions do not render Mermaid. Put the diagram in an ADF `codeBlock` with `language: mermaid` anyway, so the structure is in the ticket and can be pasted into a renderer. Do not skip the diagram because it will not draw inline.
+Jira issue descriptions do not render Mermaid. Put the diagram source in an ADF `codeBlock` with `language: mermaid`, and place the rendered PNG in the description next to that block. Follow [Inline images](#inline-images). The source block alone is not the diagram a reader sees.
 
 ```mermaid
 flowchart LR
@@ -490,7 +550,8 @@ Use a Bug user story instead of the problem-first opening only when it is natura
 - [ ] Description is concrete — no filler; a fact, example, or diagram is not cut to save space
 - [ ] **Stories/Tasks that change a message, table, or file:** the description shows one record at each boundary (JSON, DDL, file schema) and explains any footer or header field by field
 - [ ] **Migrations:** a gap list says what fails today, what closes it, and what the fixture must prove before production data moves
-- [ ] **More than one system, or a before/after flow:** the description contains one diagram; a Mermaid `codeBlock` unless the user named another tool
+- [ ] **More than one system, or a before/after flow:** the description contains one diagram; a Mermaid `codeBlock` unless the user named another tool, plus the rendered PNG inline per [Inline images](#inline-images)
+- [ ] **Pictures that explain the ticket, including Bug screenshots:** inline in the description or comment, not only on the Attachments panel; the attachment id is not the media id
 - [ ] Issue type chosen correctly: `Bug` for defects; Story/Task schema for feature/work items
 - [ ] **Stories/Tasks:** description starts with `**As a**...` / `**I want**...` / `**So that**...` with no preceding heading
 - [ ] **Stories/Tasks:** user story labels use `strong` marks in ADF; label + text on one line; one ADF paragraph with `hardBreak` between lines; explains business rationale

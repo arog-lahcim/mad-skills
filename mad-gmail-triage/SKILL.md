@@ -38,18 +38,98 @@ still end up in bin if the rules say so, but mention the star in the report.
 
 ## Profile
 
-Read the user's private triage profile before the first batch:
+The profile is the account-specific half of this skill: label names, protected
+senders, always-archive senders and subjects, reply style, and exceptions to the
+default rules below. It is a single Markdown file, kept by the user outside this
+repository - `~/.config/gmail-triage/profile.md` by default, a path the user
+names, or a rule named for Gmail triage. Read it before the first batch. Never
+write personal values into this skill.
 
-- label names for bin, archive and undecided;
-- protected senders (never labeled);
-- senders, domains and subjects that are always archive;
-- reply language and tone;
-- exceptions to the default rules below.
+### Schema
 
-The profile lives outside this repository, in the user's own rules or config -
-for example a rule named for Gmail triage, or a file such as
-`~/.config/gmail-triage/profile.md`. If you cannot find it, ask for those five
-items once and use the answer for the session.
+Use these headings in this order. Only `Labels` is required; drop a section the
+user has nothing for.
+
+| Heading | Content |
+|---------|---------|
+| `# Gmail triage profile` | Title and one line naming the skill that reads the file |
+| `## Labels` | Table: role (`bin`, `archive`, `undecided`), label name, optional current ID |
+| `## Reply style` | Reply language and tone; the shape of a batch report |
+| `## Protected senders` | One address per line with the reason in parentheses; never labeled, never proposed for deletion |
+| `## Always archive` | Addresses, whole domains and topics that are archive before any bin rule |
+| `## Exceptions to the default rules` | Where this account deviates, each with the decision and the reason |
+| `## Not confirmed` | Proposals the user has not approved; talk about them, do not act |
+| `## Decisions already taken` | Rulings from earlier runs that overrule the defaults, with the reason |
+| `## Scope notes` | Mailbox size, first year to scan, earlier cleanups, companion projects |
+
+Rules for the content:
+
+- label names are the source of truth; an ID in the table is a hint only;
+- write addresses, domains and subject fragments exactly as they appear, one per
+  line or bullet, so the agent can match them with a `from:` or subject search;
+- record every decision with its reason, so a similar case can be extended
+  instead of guessed;
+- anything unapproved belongs under `Not confirmed`, and gets no label change
+  without a fresh instruction;
+- no message IDs and no per-run state that Gmail already holds (which label a
+  message carries is the mailbox, not the file).
+
+### Skeleton
+
+Fill this in, drop what does not apply, and keep the headings as written.
+
+```markdown
+# Gmail triage profile
+
+Read before the first batch by the `mad-gmail-triage` skill.
+
+## Labels
+
+| Role | Label name | Current ID (reference only) |
+|------|------------|-----------------------------|
+| bin | `agent/bin` | |
+| archive | `agent/archive` | |
+| undecided | `agent/undecided` | |
+
+## Reply style
+
+<language, tone, report shape>
+
+## Protected senders
+
+- `someone@example.com` (reason)
+
+## Always archive
+
+- family and friends: `relative@example.com`, `friend@example.com`
+- domain `example.edu`
+- topics: invoices, booking cancellations, authorities with a case number
+
+## Exceptions to the default rules
+
+- provider "your invoice is available" -> archive without an attachment (reason)
+
+## Not confirmed
+
+- notices from `shop.example` about an available document
+
+## Decisions already taken
+
+- duplicate order confirmations: keep the one with the invoice (reason)
+
+## Scope notes
+
+- mailbox of about N messages; scan from <year>
+```
+
+### When there is no profile
+
+Ask once, in one message, for the minimum: label names, protected senders,
+senders or domains that are always archive, reply language and tone, and any
+account exceptions. Create the file with the skeleton filled in at
+`~/.config/gmail-triage/profile.md`, show it, and use it for the session. Ask
+where the file should live before writing it if the user keeps config elsewhere.
+Never put personal addresses into this skill or into a public repository.
 
 Resolve label IDs from names at runtime (list labels, match by name). Never
 hard-code an ID: a recreated label gets a new one, and a stale ID means labels

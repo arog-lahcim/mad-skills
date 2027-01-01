@@ -42,7 +42,7 @@ Default comment language: **English** (unless the user requests otherwise).
 2. Rename the chat — see [Chat title](#chat-title). Do this as soon as the MR `iid` and author are known; do not wait for the review to finish.
 3. Load the ticket and the docs it references — see [Ticket and documentation context](#ticket-and-documentation-context).
 4. Check out the branch (shallow clone is enough) and read the changed files whole, plus the code paths they contract with — writers of a field a resolver reads, callers of a changed signature. Diff-only review misses mismatches that live in unchanged code.
-5. Review for correctness, edge cases, API contracts, tests, and unmet acceptance criteria.
+5. Review for correctness, edge cases, API contracts, tests, and unmet acceptance criteria, then for the risks the diff touches - see [What to look for](#what-to-look-for).
 6. **Cut before posting.** Run every candidate finding through [Restraint](#restraint) — ownership, confidence, budget — and drop the ones that do not survive. This step is not optional and happens *before* any draft is created.
 7. Create **draft** inline notes on **diff lines only** (see [Anchor on diff lines](#anchor-on-diff-lines)). When this pass dropped anything, also post the [cut-list overview](#cut-list-overview) — a general draft, not only a chat summary.
 8. If this review left **no required-change drafts** and the MR looks ready to merge, follow [Ready-to-merge signal](#ready-to-merge-signal). If this is a **re-review** that left new drafts for required changes, follow [Needs-work signal](#needs-work-signal) instead.
@@ -196,6 +196,40 @@ custom-resource-webhook MR 5 diffs https://gitlab.com/cledar/cledar-platform/pla
 - Before posting or after an apply-feedback rewrite, scan the draft for bare `!\d+` / `#\d+` tokens and rewrite them.
 
 This rule applies only to **GitLab-rendered comment text**. Chat titles may still use `MR !<iid>` (see [Chat title](#chat-title)); that string is not posted as an MR note.
+
+## What to look for
+
+Check on every MR/PR:
+
+- The normal path and the realistic failure path both do what the ticket asks.
+- Empty, missing, null, duplicate and boundary values in the changed code.
+- Tests exercise the changed behavior and would fail without the change. A bug fix has a regression test.
+
+Then use **only the rows the diff touches**. This is a reading list, not a comment quota: most rows yield nothing, and a row that yields nothing is not reported.
+
+| The diff touches | Check |
+| --- | --- |
+| Message consumers, webhooks, jobs, reconcilers, anything retried | Same result when an item arrives twice or out of order? What is left behind by a restart between two side effects? Is work acknowledged only once it is done? Are retries bounded, with backoff, and safe to repeat? |
+| Shared state or concurrent work | Check-then-act races, lost updates, stale reads, writes that belong in one transaction, locks and tasks released on cancellation |
+| Database, schema or stored data | Migration safe on existing rows and while the old version still runs, a way back, ordering and uniqueness guaranteed by the store rather than assumed |
+| API, event, config or another contract | Existing consumers, required vs optional, null vs missing, changed defaults, old and new versions side by side during a rolling deploy |
+| Queries, loops or network calls | N+1, calls inside a loop, unbounded results or memory, missing pagination or index - at realistic volume, not as a micro-optimization |
+| Error handling or external calls | Swallowed or overly broad exceptions, a fallback that makes a failure look like success, missing timeout, half-written state or skipped cleanup after a failure |
+| Access, user input or secrets | Permission check on every new path, tenant and owner isolation, injection, path traversal, SSRF, secrets or personal data in logs |
+| New behavior running in production | Whether logs and metrics would show that it failed and why, resource limits, graceful shutdown |
+
+### Is it a real problem?
+
+Answer these from the code before an observation becomes a candidate finding:
+
+1. **Can it happen?** Name the input, state or timing that triggers it. If there is none, drop it.
+2. **Does another layer already prevent it?** Look at the caller, framework, schema validation, database constraint or broker configuration. If so, drop it.
+3. **Is it a deliberate convention here?** Look for the same pattern elsewhere in the repository. If so, drop it, unless it causes a concrete failure in this change.
+4. **Is the impact realistic?** Drop it when it needs several unlikely conditions at once, unless the result is data loss or a security hole.
+
+If a question cannot be answered from what can be opened, the observation is an `ask` or `heads-up` at most, per [Register](#register-what-weight-does-this-finding-deserve). What fails here was never a candidate, so it does not go into the cut list.
+
+Put the trigger and the result in the draft: "two workers can both see the resource as absent and both create it", not "this could cause issues under concurrency".
 
 ## Restraint
 
@@ -715,6 +749,7 @@ Wdyt?
 - [ ] English (unless user requested another language)
 - [ ] Ticket read (or its absence noted to the user); referenced spec sections opened, not assumed
 - [ ] Every acceptance criterion checked against the diff; unmet ones raised inline
+- [ ] [What to look for](#what-to-look-for): every row the diff touches was checked, the others skipped; each `finding` names its trigger and result, and no other layer already prevents it
 - [ ] Spec citations in the code verified against the actual section; prerequisites the ticket declares confirmed as done
 - [ ] Ticket key, section number and revision/date cited precisely in drafts — no vague "per the spec"
 - [ ] Doc citations use visible deep links to the exact section/paragraph when available (title + full URL; no title-only links)

@@ -26,6 +26,14 @@ general comment: a bullet list, lead line "Not blocking. Considered these and
 left them out of the inline notes:". The chat summary repeats that list; it
 does not replace the comment. Skip the comment only when nothing was dropped.
 
+The review checks correctness, edge cases, tests and acceptance criteria on
+every change. It then checks only the risks the diff touches: repeated or
+out-of-order processing, concurrency, stored data and migrations, contracts,
+performance, error handling, access and secrets, and production diagnosis. The
+list is in `SKILL.md`, "What to look for". An observation becomes a candidate
+finding only when it can really happen, no other layer prevents it, it is not a
+deliberate convention, and its impact is realistic.
+
 ```mermaid
 flowchart TD
   startNode[User asks for draft review]
@@ -33,7 +41,9 @@ flowchart TD
   renameChat[Rename chat]
   ticket[Load ticket and referenced specs]
   checkout[Checkout branch and read changed files]
-  review[Review then cut findings]
+  review[Review: always-checks plus risks the diff touches]
+  realCheck[Drop what cannot happen or is already prevented]
+  cut[Cut by ownership, confidence, budget]
   budget{Over finding budget?}
   askKeep[AskQuestion: which findings to keep]
   postDrafts[Post unpublished drafts]
@@ -45,7 +55,7 @@ flowchart TD
   uiReview[User reviews drafts in MR UI]
   later[Later typed: apply, re-review, or publish]
 
-  startNode --> loadCtx --> renameChat --> ticket --> checkout --> review --> budget
+  startNode --> loadCtx --> renameChat --> ticket --> checkout --> review --> realCheck --> cut --> budget
   budget -->|yes| askKeep --> postDrafts
   budget -->|no| postDrafts
   postDrafts --> required
